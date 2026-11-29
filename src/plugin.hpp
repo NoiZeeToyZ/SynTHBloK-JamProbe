@@ -13,6 +13,35 @@ extern Plugin* pluginInstance;
 struct SocketScrew : app::SvgScrew {
     SocketScrew() { setSvg(Svg::load(asset::plugin(pluginInstance, "res/SocketScrewBlack.svg"))); }
 };
+// (polish pass, Nov 29 2026, Nick: "VCV standard spot") The four screws where VCV's own modules put them
+// (Fundamental / helper.py): 1 HP in from each side, on the top and bottom rail. Centres 7.62 mm from the
+// sides, 2.54 mm from the top and bottom. Call after setPanel() (needs box.size).
+inline void addStdScrews(app::ModuleWidget* mw) {
+    const float W = mw->box.size.x;
+    mw->addChild(createWidget<SocketScrew>(Vec(RACK_GRID_WIDTH, 0)));
+    mw->addChild(createWidget<SocketScrew>(Vec(W - 2 * RACK_GRID_WIDTH, 0)));
+    mw->addChild(createWidget<SocketScrew>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+    mw->addChild(createWidget<SocketScrew>(Vec(W - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+}
+// (Nick, Nov 29 2026) The NoiZee ToYz lettering (res/NztLettering.svg, 2.3 mm tall, ~20 mm wide) on the bottom rail,
+// centred, level with the bottom screws' centres. Replaces the small grey "NoiZee ToyZ" footer text. After setPanel().
+inline void addNztFooter(app::ModuleWidget* mw) {
+    widget::SvgWidget* w = createWidget<widget::SvgWidget>(Vec(0, 0));
+    w->setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/NztLettering.svg")));
+    w->box.pos = Vec(std::round((mw->box.size.x - w->box.size.x) * 0.5f), RACK_GRID_HEIGHT - RACK_GRID_WIDTH * 0.5f - w->box.size.y * 0.5f);
+    mw->addChild(w);
+}
+// The same lettering drawn straight into a face that draws itself (DREAM LAB), centred on width W.
+inline void drawNztFooter(NVGcontext* vg, float W) {
+    static std::shared_ptr<window::Svg> sv;
+    if (!sv) sv = window::Svg::load(asset::plugin(pluginInstance, "res/NztLettering.svg"));
+    if (!sv || !sv->handle) return;
+    math::Vec s = sv->getSize();
+    nvgSave(vg);
+    nvgTranslate(vg, std::round((W - s.x) * 0.5f), RACK_GRID_HEIGHT - RACK_GRID_WIDTH * 0.5f - s.y * 0.5f);
+    window::svgDraw(vg, sv->handle);
+    nvgRestore(vg);
+}
 
 extern Model* modelSynTHBloK;
 extern Model* modelSynTHBloKBackdrop;
@@ -54,14 +83,34 @@ std::function<void(history::ComplexAction*)>& randroydPackHook();
 
 // VCV-size jack (23.7 px, the same as Rack's PJ301M): black body with a silver ring.
 // Used on every module but the JAM and MIX-24.
-struct BlackJack : app::SvgPort {
+// JACK RINGS (Nov 26 2026, Nick): every jack draws its own ring, one size on every module, coloured by what it carries
+// (src/JackRings.hpp: audio in gold, audio out orange, the rest grey). Panels no longer draw jack rings.
+#include "JackRings.hpp"
+struct RingPort : app::SvgPort {
+    int ringKind = -1;   // resolved lazily in draw(): Rack -t screenshots and browser previews draw before any step()
+    void resolveRing() {  // (Gemini review, Nov 26): module may be null there, the ModuleWidget's model is set by then
+        app::ModuleWidget* mw = getAncestorOfType<app::ModuleWidget>();
+        if (mw && mw->model) ringKind = jackrings::kindOf(mw->model->slug, type == engine::Port::OUTPUT, portId);
+    }
+    void draw(const DrawArgs& args) override {
+        app::SvgPort::draw(args);   // jack + its shadow first, so the ring stays crisp (it clears the 2.5 mm jack body)
+        if (ringKind < 0) resolveRing();
+        nvgBeginPath(args.vg);
+        nvgCircle(args.vg, box.size.x * 0.5f, box.size.y * 0.5f, mm2px(jackrings::RING_R_MM));
+        nvgStrokeWidth(args.vg, mm2px(jackrings::RING_W_MM));
+        nvgStrokeColor(args.vg, jackrings::colour(ringKind < 0 ? jackrings::GREY : (jackrings::Kind)ringKind));
+        nvgStroke(args.vg);
+    }
+};
+
+struct BlackJack : RingPort {
     // (Nov 14 2026, Nick: "make all the jacks match small jacks": every module's jacks are the 5.2 mm small jack now; the
     // 8 mm black / silver art stays in res/ in case it comes back. Jacks are placed by their centre, so they stay put.)
     BlackJack() { setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/JackSmall.svg"))); }
 };
 
 // Small version of BlackJack (5.2 mm), for the JAM and MIX-24 modules.
-struct SmallJack : app::SvgPort {
+struct SmallJack : RingPort {
     SmallJack() { setSvg(APP->window->loadSvg(asset::plugin(pluginInstance, "res/JackSmall.svg"))); }
 };
 
@@ -98,3 +147,8 @@ struct SynTHBloKInternalBus {
     float R[6];
 };
 
+
+// NoiZee ToyZ DEMO build (demo/NoiZeeToyZDemo, -DNZT_DEMO): wraps every module with random mutes + no saving
+#ifdef NZT_DEMO
+#include "DemoLimit.hpp"
+#endif
