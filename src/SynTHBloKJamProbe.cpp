@@ -439,11 +439,9 @@ struct SynTHBloKJamProbeWidget : ModuleWidget {
         setPanel(APP->window->loadSvg(asset::plugin(pluginInstance, "res/SynTHBloKJamProbe.svg")));
         using namespace rack::componentlibrary;
 
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(3.5f, 3.5f))));
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(96.52f - 3.5f, 3.5f))));
-        // bottom screws (Nov 2026: every module has four, like the hardware)
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(3.5f, 125.f))));
-        addChild(createWidgetCentered<SocketScrew>(mm2px(Vec(96.52f - 3.5f, 125.f))));
+        // Panel polish (Nov 29 2026): VCV screw spots + NoiZee ToYz lettering on the bottom rail
+        addStdScrews(this);
+        addNztFooter(this);
 
         ProbePortDisplay* di = createWidget<ProbePortDisplay>(mm2px(Vec(4.f, 14.f)));
         di->box.size = mm2px(Vec(43.52f, 8.f)); di->port = module ? &module->midiIn : NULL;
@@ -458,7 +456,7 @@ struct SynTHBloKJamProbeWidget : ModuleWidget {
         addChild(ad);
 
         ProbeLogDisplay* ld = createWidget<ProbeLogDisplay>(mm2px(Vec(53.f, 14.f)));
-        ld->box.size = mm2px(Vec(39.5f, 108.f));
+        ld->box.size = mm2px(Vec(39.5f, 107.4f));   // polish Nov 29 2026: inside the shorter frame
         ld->module = module;
         addChild(ld);
 
