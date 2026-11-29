@@ -1,5 +1,7 @@
 # SynTHBloK JAM Probe
 
+[![Fuzz test](https://github.com/NoiZeeToyZ/SynTHBloK-JamProbe/actions/workflows/fuzz.yml/badge.svg)](https://github.com/NoiZeeToyZ/SynTHBloK-JamProbe/actions/workflows/fuzz.yml)
+
 A free VCV Rack 2 plugin by **NoiZee ToyZ** (part of the SynTHBloK series).
 
 ![JAM Probe](images/JamProbe.png)
@@ -17,6 +19,10 @@ In VCV Rack 2: **Library**, search **SynTHBloK JAM Probe**, **Add**.
 ```
 make RACK_DIR=/path/to/Rack-SDK   # or: make dist / make install
 ```
+
+## Testing
+
+Every module is fuzz-tested on each change and weekly: built with AddressSanitizer + UBSan and given thousands of random actions (knobs, 0-16 channel inputs, NaN / Inf voltages, sample-rate changes, reset / bypass, save + load). See the Fuzz badge above; run it yourself with `RACK_DIR=<Rack SDK> bash tools/fuzz/run_fuzz.sh` on Linux.
 
 ## Licence
 
