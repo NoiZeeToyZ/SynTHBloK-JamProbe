@@ -3,7 +3,7 @@
 A free VCV Rack 2 module by **NoiZee ToyZ**, part of **[SynTHBloK](https://github.com/NoiZeeToyZ/SynTHBloK)**.
 
 > **To use it, install SynTHBloK.** This repo shows the module's code, pictures and history. The module itself ships
-> in SynTHBloK 2.4.1, the one free plugin with all 31 NoiZee ToyZ modules, so it never shows up twice in your rack.
+> in SynTHBloK 2.4.3, the one free plugin with all 31 NoiZee ToyZ modules, so it never shows up twice in your rack.
 > In VCV Rack: **Library**, search **SynTHBloK**, **Add**. Or download it from the [SynTHBloK releases](https://github.com/NoiZeeToyZ/SynTHBloK/releases).
 
 <img src="images/JamProbe.png" height="380" alt="JAM Probe in VCV Rack">
@@ -27,7 +27,7 @@ This sends every number in turn, so you can watch which lights come on.
 | **AUTO** | Starts and stops it |
 | **SPEED** | Time between messages |
 | **+ CC** | Sends control changes after the notes |
-| Button labelled **LOOP** | Press it when something lights up. The log notes the number that was just sent. |
+| **MARK** | Press it when something lights up. The log notes the number that was just sent. |
 
 ## Test messages
 
@@ -35,15 +35,13 @@ This sends every number in turn, so you can watch which lights come on.
 |---|---|
 | **NUM** | Note or CC number |
 | **VAL** | Velocity or value. On many controllers, this picks the colour. |
-| Knob labelled **NOTE/CC** | MIDI channel, 1 to 16 |
-| Button labelled **SWEEP** | Switches between notes and control changes |
+| **CH** | MIDI channel, 1 to 16 |
+| **NOTE/CC** | Switches between notes and control changes |
 | **SEND** | Sends the message |
 | **ALL OFF** | Turns every note off |
 | **CLEAR** | Empties the log |
 | **SAVE** | Saves a summary to a text file in Rack's user folder |
 | **COPY** | Copies the summary |
-
-Three labels on the 2.4.1 panel don't match their controls. The table above says what each one really does. Hover over a control in Rack to see its real name.
 
 ## Teaching it a new grid
 
@@ -59,7 +57,7 @@ Any 8x8 grid can work with MTX-1, MTX-8, MTX-LOOP and GLITCH-ECHO.
 
 ## In this repo
 
-Module: **JAM Probe**. Code as in SynTHBloK 2.4.1:
+Module: **JAM Probe**. Code as in SynTHBloK 2.4.3:
 
 - [`src/BoldFont.hpp`](src/BoldFont.hpp)
 - [`src/GridController.hpp`](src/GridController.hpp)
@@ -67,8 +65,13 @@ Module: **JAM Probe**. Code as in SynTHBloK 2.4.1:
 - [`src/GridPort.hpp`](src/GridPort.hpp)
 - [`src/GridProfiles.hpp`](src/GridProfiles.hpp)
 - [`src/JackRings.hpp`](src/JackRings.hpp)
+- [`src/MixLook.hpp`](src/MixLook.hpp)
 - [`src/NztGrayKnob.hpp`](src/NztGrayKnob.hpp)
+- [`src/NztLook.hpp`](src/NztLook.hpp)
+- [`src/NztSoftKey.hpp`](src/NztSoftKey.hpp)
 - [`src/NztTitleFont.hpp`](src/NztTitleFont.hpp)
+- [`src/NztWordKey.hpp`](src/NztWordKey.hpp)
+- [`src/OledUi.hpp`](src/OledUi.hpp)
 - [`src/SynTHBloKJamProbe.cpp`](src/SynTHBloKJamProbe.cpp)
 - [`src/plugin.hpp`](src/plugin.hpp)
 
